@@ -5,52 +5,80 @@
   <xacro:property name="chassis_length" value="0.4"/>
   <xacro:property name="chassis_width" value="0.25"/>
   <xacro:property name="chassis_height" value="0.1"/>
+  <xacro:property name="chassis_mass" value="3.0"/>
   <xacro:property name="wheel_radius" value="0.05"/>
   <xacro:property name="wheel_width" value="0.04"/>
+  <xacro:property name="wheel_mass" value="0.2"/>
   <xacro:property name="wheel_offset_y" value="0.15"/>
+  <xacro:property name="caster_mass" value="0.1"/>
 
-  <!-- Matériaux -->
   <material name="blue"><color rgba="0.1 0.3 0.8 1"/></material>
   <material name="black"><color rgba="0.1 0.1 0.1 1"/></material>
   <material name="red"><color rgba="0.8 0.1 0.1 1"/></material>
   <material name="green"><color rgba="0.1 0.7 0.2 1"/></material>
-  <material name="metal"><color rgba="0.7 0.7 0.7 1.0"/></material>
 
-  <!-- CHASSIS AVEC PHYSIQUE -->
+  <!-- Inertia macros -->
+  <xacro:macro name="box_inertia" params="m x y z oz:=0">
+    <inertial>
+      <origin xyz="0 0 ${oz}"/>
+      <mass value="${m}"/>
+      <inertia ixx="${m*(y*y+z*z)/12}" ixy="0" ixz="0"
+               iyy="${m*(x*x+z*z)/12}" iyz="0"
+               izz="${m*(x*x+y*y)/12}"/>
+    </inertial>
+  </xacro:macro>
+
+  <xacro:macro name="cylinder_inertia" params="m r h">
+    <inertial>
+      <mass value="${m}"/>
+      <inertia ixx="${m*(3*r*r+h*h)/12}" ixy="0" ixz="0"
+               iyy="${m*(3*r*r+h*h)/12}" iyz="0"
+               izz="${m*r*r/2}"/>
+    </inertial>
+  </xacro:macro>
+
+  <xacro:macro name="sphere_inertia" params="m r">
+    <inertial>
+      <mass value="${m}"/>
+      <inertia ixx="${2*m*r*r/5}" ixy="0" ixz="0"
+               iyy="${2*m*r*r/5}" iyz="0"
+               izz="${2*m*r*r/5}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- Chassis -->
   <link name="base_link">
     <visual>
       <origin xyz="0 0 ${chassis_height/2}"/>
-      <geometry><box size="${chassis_length} ${chassis_width} ${chassis_height}"/></geometry>
+      <geometry>
+        <box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
+      </geometry>
       <material name="blue"/>
     </visual>
     <collision>
       <origin xyz="0 0 ${chassis_height/2}"/>
-      <geometry><box size="${chassis_length} ${chassis_width} ${chassis_height}"/></geometry>
+      <geometry>
+        <box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
+      </geometry>
     </collision>
-    <inertial>
-      <mass value="2.0"/>
-      <inertia ixx="0.01" ixy="0.0" ixz="0.0" iyy="0.02" iyz="0.0" izz="0.03"/>
-    </inertial>
+    <xacro:box_inertia m="${chassis_mass}" x="${chassis_length}" y="${chassis_width}" z="${chassis_height}" oz="${chassis_height/2}"/>
   </link>
 
-  <!-- MACRO ROUE AVEC PHYSIQUE -->
+  <!-- Wheel macro -->
   <xacro:macro name="wheel" params="name y_pos reflect">
     <link name="${name}_wheel">
       <visual>
-        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
         <material name="black"/>
       </visual>
       <collision>
-        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
       </collision>
-      <inertial>
-        <mass value="0.2"/>
-        <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
-      </inertial>
-      <gazebo reference="${name}_wheel">
-        <mu1>1.0</mu1>
-        <mu2>1.0</mu2>
-      </gazebo>
+      <xacro:cylinder_inertia m="${wheel_mass}" r="${wheel_radius}" h="${wheel_width}"/>
     </link>
     <joint name="${name}_wheel_joint" type="continuous">
       <parent link="base_link"/>
@@ -63,7 +91,7 @@
   <xacro:wheel name="left" y_pos="${wheel_offset_y}" reflect="1"/>
   <xacro:wheel name="right" y_pos="${-wheel_offset_y}" reflect="-1"/>
 
-  <!-- ROUE FOLLE -->
+  <!-- Caster -->
   <link name="caster_link">
     <visual>
       <geometry><sphere radius="${wheel_radius}"/></geometry>
@@ -72,14 +100,7 @@
     <collision>
       <geometry><sphere radius="${wheel_radius}"/></geometry>
     </collision>
-    <inertial>
-      <mass value="0.05"/>
-      <inertia ixx="0.00001" ixy="0" ixz="0" iyy="0.00001" iyz="0" izz="0.00001"/>
-    </inertial>
-    <gazebo reference="caster_link">
-      <mu1>0.0</mu1>
-      <mu2>0.0</mu2>
-    </gazebo>
+    <xacro:sphere_inertia m="${caster_mass}" r="${wheel_radius}"/>
   </link>
   <joint name="caster_joint" type="fixed">
     <parent link="base_link"/>
@@ -87,19 +108,29 @@
     <origin xyz="-0.15 0 0"/>
   </joint>
 
-  <!-- LIDAR -->
+  <!-- Front caster -->
+  <link name="caster_front_link">
+    <visual>
+      <geometry><sphere radius="${wheel_radius}"/></geometry>
+      <material name="black"/>
+    </visual>
+    <collision>
+      <geometry><sphere radius="${wheel_radius}"/></geometry>
+    </collision>
+    <xacro:sphere_inertia m="${caster_mass}" r="${wheel_radius}"/>
+  </link>
+  <joint name="caster_front_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="caster_front_link"/>
+    <origin xyz="0.15 0 0"/>
+  </joint>
+
+  <!-- 2D LiDAR -->
   <link name="laser_frame">
     <visual>
       <geometry><cylinder radius="0.03" length="0.04"/></geometry>
       <material name="red"/>
     </visual>
-    <collision>
-      <geometry><cylinder radius="0.03" length="0.04"/></geometry>
-    </collision>
-    <inertial>
-      <mass value="0.1"/>
-      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
-    </inertial>
   </link>
   <joint name="laser_joint" type="fixed">
     <parent link="base_link"/>
@@ -107,19 +138,12 @@
     <origin xyz="0.1 0 ${chassis_height + 0.02}"/>
   </joint>
 
-  <!-- CAMERA -->
+  <!-- Camera -->
   <link name="camera_link">
     <visual>
       <geometry><box size="0.02 0.06 0.04"/></geometry>
       <material name="green"/>
     </visual>
-    <collision>
-      <geometry><box size="0.02 0.06 0.04"/></geometry>
-    </collision>
-    <inertial>
-      <mass value="0.05"/>
-      <inertia ixx="0.00001" ixy="0" ixz="0" iyy="0.00001" iyz="0" izz="0.00001"/>
-    </inertial>
   </link>
   <joint name="camera_joint" type="fixed">
     <parent link="base_link"/>
@@ -142,7 +166,7 @@
     <origin xyz="0 0 0.05"/>
   </joint>
 
-  <!-- FIXATION BRAS V2 -->
+  <!-- Arm mount point (v2) -->
   <link name="arm_mount"/>
   <joint name="arm_mount_joint" type="fixed">
     <parent link="base_link"/>
@@ -150,45 +174,7 @@
     <origin xyz="-0.1 0 0.1"/>
   </joint>
 
-  <!-- AJOUTS VISUELS (PAS DE PHYSIQUE, JUSTE POUR LE DESIGN) -->
-  
-  <!-- Visuel Raspberry Pi -->
-  <link name="raspberry_pi_visual">
-    <visual>
-      <origin xyz="0.05 -0.05 ${chassis_height + 0.01}"/>
-      <geometry><box size="0.085 0.056 0.016"/></geometry>
-      <material name="green"/>
-    </visual>
-  </link>
-  <joint name="raspberry_pi_joint" type="fixed">
-    <parent link="base_link"/>
-    <child link="raspberry_pi_visual"/>
-  </joint>
-
-  <!-- Visuel Batterie -->
-  <link name="battery_visual">
-    <visual>
-      <origin xyz="-0.08 -0.05 ${chassis_height + 0.01}"/>
-      <geometry><box size="0.105 0.034 0.024"/></geometry>
-      <material name="black"/>
-    </visual>
-  </link>
-  <joint name="battery_joint" type="fixed">
-    <parent link="base_link"/>
-    <child link="battery_visual"/>
-  </joint>
-
-  <!-- Support métallique sous le LiDAR -->
-  <link name="lidar_standoff">
-    <visual>
-      <origin xyz="0.1 0 ${chassis_height + 0.05}"/>
-      <geometry><cylinder radius="0.01" length="0.08"/></geometry>
-      <material name="metal"/>
-    </visual>
-  </link>
-  <joint name="lidar_standoff_joint" type="fixed">
-    <parent link="base_link"/>
-    <child link="lidar_standoff"/>
-  </joint>
+  <!-- Gazebo plugins and sensors -->
+  <xacro:include filename="$(find inspection_robot_description)/urdf/gazebo.xacro"/>
 
 </robot>
