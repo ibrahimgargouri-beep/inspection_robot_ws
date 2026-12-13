@@ -108,6 +108,23 @@
     <origin xyz="-0.15 0 0"/>
   </joint>
 
+  <!-- Front caster -->
+  <link name="caster_front_link">
+    <visual>
+      <geometry><sphere radius="${wheel_radius}"/></geometry>
+      <material name="black"/>
+    </visual>
+    <collision>
+      <geometry><sphere radius="${wheel_radius}"/></geometry>
+    </collision>
+    <xacro:sphere_inertia m="${caster_mass}" r="${wheel_radius}"/>
+  </link>
+  <joint name="caster_front_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="caster_front_link"/>
+    <origin xyz="0.15 0 0"/>
+  </joint>
+
   <!-- 2D LiDAR -->
   <link name="laser_frame">
     <visual>

@@ -77,5 +77,66 @@
       </link>
     </model>
 
+
+    <model name="station_A_pad">
+      <static>true</static>
+      <pose>2.6 -2.5 0.005 0 0 0</pose>
+      <link name="link">
+        <visual name="v">
+          <geometry><cylinder><radius>0.35</radius><length>0.01</length></cylinder></geometry>
+          <material><ambient>0.9 0.8 0.1 1</ambient><diffuse>0.9 0.8 0.1 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="object_A">
+      <static>true</static>
+      <pose>3.5 -2.5 0.1 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.2 0.2 0.2</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.2 0.2 0.2</size></box></geometry>
+          <material><ambient>0.9 0.1 0.1 1</ambient><diffuse>0.9 0.1 0.1 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="station_B_pad">
+      <static>true</static>
+      <pose>-2.6 2.5 0.005 0 0 0</pose>
+      <link name="link">
+        <visual name="v">
+          <geometry><cylinder><radius>0.35</radius><length>0.01</length></cylinder></geometry>
+          <material><ambient>0.9 0.8 0.1 1</ambient><diffuse>0.9 0.8 0.1 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="object_B">
+      <static>true</static>
+      <pose>-3.5 2.5 0.1 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.2 0.2 0.2</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.2 0.2 0.2</size></box></geometry>
+          <material><ambient>0.1 0.8 0.2 1</ambient><diffuse>0.1 0.8 0.2 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="station_C_pad">
+      <static>true</static>
+      <pose>0.0 2.6 0.005 0 0 0</pose>
+      <link name="link">
+        <visual name="v">
+          <geometry><cylinder><radius>0.35</radius><length>0.01</length></cylinder></geometry>
+          <material><ambient>0.9 0.8 0.1 1</ambient><diffuse>0.9 0.8 0.1 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="object_C">
+      <static>true</static>
+      <pose>0.0 3.5 0.1 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.2 0.2 0.2</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.2 0.2 0.2</size></box></geometry>
+          <material><ambient>0.1 0.2 0.9 1</ambient><diffuse>0.1 0.2 0.9 1</diffuse></material></visual>
+      </link>
+    </model>
+
   </world>
 </sdf>

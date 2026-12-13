@@ -1,0 +1,5 @@
+frame: map
+stations:
+  station_A: {x: 2.6,  y: -2.5, yaw: 0.0,     object: red_box}
+  station_B: {x: -2.6, y: 2.5,  yaw: 3.14159, object: green_box}
+  station_C: {x: 0.0,  y: 2.6,  yaw: 1.5708,  object: blue_box}
