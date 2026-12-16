@@ -1,0 +1,5 @@
+step,waypoint,nav_status,duration_s,expected_vision,detected_vision,verdict
+1,Station A,SUCCEEDED,11.05,Station A (Red),Station A (Red),PASS
+2,Station B,SUCCEEDED,67.11,Station B (Green),Station B (Green),PASS
+3,Station C,SUCCEEDED,18.5,Station C (Blue),Station C (Blue),PASS
+4,Origin,SUCCEEDED,17.9,NONE,NONE,PASS
