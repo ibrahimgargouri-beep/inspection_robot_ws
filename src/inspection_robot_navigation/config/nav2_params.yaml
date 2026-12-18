@@ -64,7 +64,7 @@ bt_navigator:
     - follow_path_error_code
 controller_server:
   ros__parameters:
-    controller_frequency: 20.0
+    controller_frequency: 10.0
     costmap_update_timeout: 0.3
     min_x_velocity_threshold: 0.001
     min_y_velocity_threshold: 0.5
@@ -89,7 +89,7 @@ controller_server:
     FollowPath:
       plugin: nav2_mppi_controller::MPPIController
       time_steps: 56
-      model_dt: 0.05
+      model_dt: 0.1
       batch_size: 2000
       ax_max: 3.0
       ax_min: -3.0
@@ -188,7 +188,7 @@ local_costmap:
       width: 3
       height: 3
       resolution: 0.05
-      robot_radius: 0.26
+      footprint: "[ [0.27, 0.20], [0.27, -0.20], [-0.27, -0.20], [-0.27, 0.20] ]"
       plugins:
       - voxel_layer
       - inflation_layer
@@ -227,7 +227,7 @@ global_costmap:
       publish_frequency: 1.0
       global_frame: map
       robot_base_frame: base_link
-      robot_radius: 0.26
+      footprint: "[ [0.27, 0.20], [0.27, -0.20], [-0.27, -0.20], [-0.27, 0.20] ]"
       resolution: 0.05
       track_unknown_space: true
       plugins:
@@ -264,7 +264,7 @@ map_saver:
     map_subscribe_transient_local: true
 planner_server:
   ros__parameters:
-    expected_planner_frequency: 20.0
+    expected_planner_frequency: 10.0
     planner_plugins:
     - GridBased
     costmap_update_timeout: 1.0
@@ -392,11 +392,11 @@ collision_monitor:
       type: polygon
       action_type: approach
       footprint_topic: /local_costmap/published_footprint
-      time_before_collision: 1.2
+      time_before_collision: 0.5
       simulation_time_step: 0.1
       min_points: 6
       visualize: false
-      enabled: true
+      enabled: false
     observation_sources:
     - scan
     scan:
@@ -404,7 +404,7 @@ collision_monitor:
       topic: scan
       min_height: 0.15
       max_height: 2.0
-      enabled: true
+      enabled: false
 docking_server:
   ros__parameters:
     controller_frequency: 50.0
