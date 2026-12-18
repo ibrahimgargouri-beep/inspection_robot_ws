@@ -77,14 +77,17 @@ Optional launch arguments:
 - **[Days 10–11: OpenCV Vision & Autonomous Inspection Mission](docs/README_days_10_11.md)**
 - **[Day 12: Unified Bringup & RGB-D Depth Inspection](docs/README_day_12.md)**
 - **[Day 11 Automated Mission Report](docs/mission_day11_report.md)**
-### Benchmark Comparison (`v1.0-demo` vs `v2.0`)
+### Benchmark & Technical Comparison (`v1.0-demo` vs `v2.0`)
 
-| Metric | `v1.0-demo` (Baseline) | `v2.0` (Industrial `.stl` + Nav2 `10 Hz`) |
-| :--- | :--- | :--- |
-| **Chassis / Footprint** | Primitive geometry (`robot_radius: 0.26 m`) | `0.50 × 0.36 m` (`0.54 × 0.40 m` w/ margin) |
-| **Control Frequency / `model_dt`** | `20 Hz` / `0.05 s` | `10 Hz` / `0.10 s` (WSL2 tuned) |
-| **Trials** | 10 | 5 |
-| **Success Rate** | **100%** | **100%** |
-| **Mean Cycle Time** | — | **169.0 s** (`min: 129 s`, `max: 228 s`) |
-| **Mean Positional Error** | `0.036 m` | *N/A (see audit logs)* |
-| **Recoveries** | `0` | `0` |
+| Category | Metric | `v1.0-demo` (Baseline) | `v2.0` (Industrial Upgrade) | Change / Impact |
+| :--- | :--- | :--- | :--- | :--- |
+| **Mechanics** | Chassis Geometry | Primitive shapes | Industrial **`.stl` meshes** (`0.50 × 0.36 m`) | Realistic mass, inertia & wheel friction in Gazebo |
+| **Nav2 Costmap** | Footprint Model | Circular (`robot_radius: 0.26 m`) | Rectangular **`0.54 × 0.40 m`** (`+2 cm` margin) | Tighter, safer clearance matching real chassis |
+| **Nav2 Safety** | `collision_monitor` (`time_before_collision`) | `1.2 s` | **`0.5 s`** | Eliminated premature stops near inspection stations |
+| **Control Loop** | Controller / Planner Frequency | `20.0 Hz` | **`10.0 Hz`** | Stabilized CPU load & eliminated drops under WSL2 |
+| **MPPI Controller** | `model_dt` | `0.05 s` | **`0.10 s`** (`1 / 10 Hz`) | Fixed `controller_server` lifecycle crash on startup |
+| **Benchmark** | Automated Trials | `10` cycles | `5` cycles (`benchmark_v2.csv`) | Scripted end-to-end patrol validation |
+| **Reliability** | **Success Rate** | **100%** (10/10) | **100%** (5/5) | Zero regressions after major mechanical/Nav2 overhaul |
+| **Reliability** | **Nav2 Recoveries** | `0` | **`0`** | Smooth, deadlock-free autonomous navigation |
+| **Performance** | **Mean Cycle Time** | *Not logged in v1* | **`169.0 s`** (`min: 129 s`, `max: 228 s`) | New baseline established for `v3.0` RL/PPO comparison |
+| **Accuracy** | **Mean Positional Error** | `0.036 m` | *Pending audit export* | Same AMCL & goal tolerance configuration retained |
